@@ -1,0 +1,31 @@
+#Q2
+predict latency: 200 ms (2 * sum of one-way link delay = 2 * (40+10+5+5+40))
+predict throughput: 20 Mbps (bottleneck link capacity from host to switch)
+actual average RTT: 165.054 ms
+actual throughput: 16.872 Mbps
+
+Explanation: The actual latency was lower than predicted because the delays defined in the Mininet topology were likely not applied cumulatively to every interface in both directions. The actual throughput was lower than the 20 Mbps bottleneck due to standard TCP/IP encapsulation overhead and the high RTT (165ms), which limits how quickly the TCP congestion window can expand and fill the available bandwidth.
+
+#Q3
+expected latency (h1-h4, h7-h9): both higher than 200 ms (because the network was congested, need to account for queuing delay)
+expected latency (3 pairs): Similar to or slightly higher than 2 pairs latency (because the network will be even more congested)
+expected throughput (2 pairs): 12.5 Mbps for each pair (25 / 2, half of the bottleneck link for each pair, 25 because of s2-s3 link)
+expected throughput (3 pairs): 8.33 Mbps for each pair (25 / 3, one third of the bottleneck link for each pair, 25 because of s2-s3 link)
+
+actual average RTT (pair 1, pair 2): 985.206 ms, 974.595 ms
+actual average RTT (pair 1, pair 2, pair 3): 967.051 ms, 1029.170 ms, 999.175 ms
+actual throughput (pair 1, pair 2): 15.614 Mbps, 6.448 Mbps
+actual throughput (pair 1, pair 2, pair 3): 13.407 Mbps, 4.659 Mbps, 5.006 Mbps
+
+Explanation: Overall the predicted latency is correct, and the sum of throughput is ceiling by the bottleneck link. However, I assumed each pair would have the same throughput; in reality, the throughput for each pair varies. This was due to TCP flow synchronization and Tail Drop. One flow likely filled the switch buffer first. When the second flow tried to send packets, there was no room in the queue, so its packets were dropped. This packet loss caused the second flow's TCP congestion control to reduce its speed drastically, while the first flow continued to dominate the bandwidth.  
+
+#Q4
+expected latency (h1-h4, h5-h6): higher than 200 ms, higher than 280 ms (each expected latency is the sum of all latency across the path. Both predicted values are higher than the sum of all latency across the path because they shared a link between s2 and s3, causing network congestion)
+expected throughput (h1-h4, h5-h6): a Mbps, b Mbps (a + b <= 25 Mbps, a < b or b > a, 25 Mbps from shared link s2-s3)
+actual average RTT (h1-h4, h5-h6): 658.678 ms, 362.717 ms
+actual throughput (h1-h4, h5-h6): 17.072 Mbps, 19.304 Mbps
+
+Explanation: Because the path used by these two pairs do not share same switch links like previous questions. The actual latency and throughput cannot be predicted using the same strategy as previous questions. The formula would be much complicated. Furthermore, h5-h6 has significantly lower latency compared to that from h1-h4 because the last couple ping messages was sent in the environment with less congestion. 
+
+
+

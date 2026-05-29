@@ -1,0 +1,1 @@
+received=57276 KB rate=18.226 Mbps
